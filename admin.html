@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | BAM Studio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d14;
+      --sidebar: #12121c;
+      --card: #1a1a28;
+      --border: rgba(255,255,255,0.08);
+      --text: #e8e8f0;
+      --muted: #8888a0;
+      --primary: #6c5ce7;
+      --primary-hover: #5a4bd1;
+      --success: #00b894;
+      --danger: #e17055;
+      --warning: #fdcb6e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    h1,h2,h3,h4,h5 { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Login */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 30% 40%, rgba(108,92,231,0.15), transparent 60%);
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .login-card h2 {
+      background: linear-gradient(135deg, #6c5ce7, #00cec9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.3rem;
+    }
+    .form-control, .form-select {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108,92,231,0.2);
+      color: var(--text);
+    }
+    .form-control::placeholder { color: var(--muted); }
+    .form-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+    .btn-primary {
+      background: var(--primary); border: none;
+      font-weight: 600; border-radius: 8px;
+      padding: 0.7rem 1.5rem;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+
+    /* Layout */
+    #dashboard { display: none; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 250px; background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0; z-index: 100;
+      overflow-y: auto; transition: transform 0.3s;
+    }
+    .sidebar-brand {
+      padding: 0 1.5rem 1.5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.3rem;
+      background: linear-gradient(135deg, #6c5ce7, #00cec9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.7rem 1.5rem;
+      color: var(--muted); text-decoration: none;
+      font-size: 0.92rem; font-weight: 500;
+      transition: all 0.2s; border-left: 3px solid transparent;
+    }
+    .sidebar-nav a:hover, .sidebar-nav a.active {
+      color: var(--text);
+      background: rgba(108,92,231,0.1);
+      border-left-color: var(--primary);
+    }
+    .sidebar-nav a i { font-size: 1.1rem; width: 22px; }
+    .main-content {
+      margin-left: 250px; padding: 1.5rem 2rem;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar h4 { margin: 0; }
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.3rem;
+    }
+    .stat-card .stat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 0.8rem;
+    }
+    .stat-card h3 { font-size: 1.8rem; margin-bottom: 0.2rem; }
+    .stat-card p { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .panel.active { display: block; }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem;
+    }
+    .panel-header h5 { margin: 0; }
+
+    .table { color: var(--text); margin: 0; }
+    .table th {
+      background: rgba(255,255,255,0.03);
+      border-color: var(--border); color: var(--muted);
+      font-weight: 600; font-size: 0.85rem;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .table td { border-color: var(--border); vertical-align: middle; font-size: 0.9rem; }
+    .table-img {
+      width: 48px; height: 48px; border-radius: 8px;
+      object-fit: cover; background: rgba(255,255,255,0.05);
+    }
+    .badge-custom {
+      background: rgba(108,92,231,0.2); color: #a29bfe;
+      padding: 3px 10px; border-radius: 20px; font-size: 0.8rem;
+    }
+
+    /* Modal */
+    .modal-content {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+    }
+    .modal-header { border-bottom-color: var(--border); }
+    .modal-footer { border-top-color: var(--border); }
+    .btn-close { filter: invert(1); }
+
+    .thumb-preview {
+      width: 80px; height: 80px; border-radius: 8px;
+      object-fit: cover; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+    .admin-toast {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.8rem 1.2rem;
+      margin-bottom: 0.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: slideIn 0.3s ease;
+    }
+    .admin-toast.success { border-left: 4px solid var(--success); }
+    .admin-toast.error { border-left: 4px solid var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } }
+
+    .mobile-toggle {
+      display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+      background: var(--primary); border: none; color: #fff;
+      width: 42px; height: 42px; border-radius: 10px;
+      font-size: 1.3rem;
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 1rem; padding-top: 60px; }
+      .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+    }
+
+    .empty-state {
+      text-align: center; padding: 3rem; color: var(--muted);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+
+    .stars-display { color: var(--warning); }
+    textarea.form-control { min-height: 100px; }
+  
+    [data-theme="light"] {
+      --bg: #f0f1f5; --sidebar: #ffffff; --card: #ffffff;
+      --border: rgba(0,0,0,0.1); --text: #1a1a2e; --muted: #6b6b80;
+    }
+    [data-theme="light"] body { background: var(--bg); color: var(--text); }
+    [data-theme="light"] .form-control, [data-theme="light"] .form-select {
+      background: #f8f8fc; color: var(--text); border-color: var(--border);
+    }
+    [data-theme="light"] .table { color: var(--text); }
+    [data-theme="light"] .btn-outline-light { border-color: #ccc; color: #333; }
+    [data-theme="light"] .btn-outline-light:hover { background: #eee; color: #111; }
+    .role-badge {
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;
+      background: rgba(108,92,231,0.2); color: #a29bfe;
+    }
+    .activity-item {
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item .act-time { color: var(--muted); font-size: 0.8rem; }
+    .nav-hidden { display: none !important; }
+    .theme-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 0.4rem 0.7rem;
+      cursor: pointer;
+    }
+
+  
+    .notif-wrap { position: relative; }
+    .notif-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 0.4rem 0.7rem;
+      cursor: pointer; position: relative;
+    }
+    .notif-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #e17055; color: #fff; font-size: 0.65rem;
+      min-width: 18px; height: 18px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .notif-badge.show { display: flex; }
+    .notif-dropdown {
+      display: none; position: absolute; right: 0; top: 110%;
+      width: 340px; max-height: 400px; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      z-index: 1000; padding: 0.5rem 0;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-item {
+      padding: 0.75rem 1rem; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background 0.15s;
+    }
+    .notif-item:hover { background: rgba(108,92,231,0.1); }
+    .notif-item.unread { border-left: 3px solid var(--primary); }
+    .notif-item .n-title { font-weight: 600; font-size: 0.88rem; }
+    .notif-item .n-body { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .notif-item .n-time { color: var(--muted); font-size: 0.72rem; margin-top: 4px; }
+    .notif-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.5rem 1rem; border-bottom: 1px solid var(--border);
+      font-size: 0.85rem; font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="text-center mb-4">
+        <h2>BAM Studio</h2>
+        <p class="text-muted mb-0" style="font-size:0.9rem">Team Login</p>
+        <p class="text-muted mt-2 mb-0" style="font-size:0.75rem">argon / manzil / bashu / sagar (or admin)</p>
+      </div>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="loginUser" placeholder="admin" required autocomplete="username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div id="loginError" class="text-danger mb-3" style="font-size:0.9rem;display:none"></div>
+        <button type="submit" class="btn btn-primary w-100" id="loginBtn">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <button class="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">BAM Studio</div>
+      <nav class="sidebar-nav">
+        <a href="#" class="active" data-panel="overview" onclick="showPanel('overview',this)"><i class="bi bi-grid-1x2"></i> Overview</a>
+        <a href="#" data-panel="team" data-perm="team" onclick="showPanel('team',this)"><i class="bi bi-people"></i> Team</a>
+        <a href="#" data-panel="projects" data-perm="projects" onclick="showPanel('projects',this)"><i class="bi bi-briefcase"></i> Projects</a>
+        <a href="#" data-panel="services" data-perm="services" onclick="showPanel('services',this)"><i class="bi bi-gear"></i> Services</a>
+        <a href="#" data-panel="testimonials" data-perm="testimonials" onclick="showPanel('testimonials',this)"><i class="bi bi-chat-quote"></i> Testimonials</a>
+        <a href="#" data-panel="messages" data-perm="messages" onclick="showPanel('messages',this)"><i class="bi bi-envelope"></i> Messages</a>
+        <a href="#" data-panel="marketing" data-perm="marketing" onclick="showPanel('marketing',this)"><i class="bi bi-megaphone"></i> Marketing</a>
+        <a href="#" data-panel="finance" data-perm="finance" onclick="showPanel('finance',this)"><i class="bi bi-cash-stack"></i> Finance</a>
+        <a href="#" data-panel="devtools" data-perm="devtools" onclick="showPanel('devtools',this)"><i class="bi bi-code-square"></i> Developer</a>
+        <a href="#" data-panel="blog" data-perm="blog" onclick="showPanel('blog',this)"><i class="bi bi-journal-text"></i> Blog</a>
+        <a href="#" data-panel="quotes" data-perm="quotes" onclick="showPanel('quotes',this)"><i class="bi bi-file-earmark-text"></i> Quotes</a>
+        <a href="#" data-panel="invoices" data-perm="invoices" onclick="showPanel('invoices',this)"><i class="bi bi-receipt"></i> Invoices</a>
+        <a href="#" data-panel="payments" data-perm="payments" onclick="showPanel('payments',this)"><i class="bi bi-wallet2"></i> Payments</a>
+        <a href="#" data-panel="clients" data-perm="clients" onclick="showPanel('clients',this)"><i class="bi bi-person-badge"></i> Clients</a>
+        <a href="#" data-panel="kanban" data-perm="leads" onclick="showPanel('kanban',this)"><i class="bi bi-kanban"></i> Kanban</a>
+        <a href="#" data-panel="leads" data-perm="leads" onclick="showPanel('leads',this)"><i class="bi bi-funnel"></i> Leads</a>
+        <a href="#" data-panel="tickets" data-perm="tickets" onclick="showPanel('tickets',this)"><i class="bi bi-ticket-perforated"></i> Tickets</a>
+        <a href="#" data-panel="faq" data-perm="faq" onclick="showPanel('faq',this)"><i class="bi bi-question-circle"></i> FAQ</a>
+        <a href="#" data-panel="pricing" data-perm="pricing" onclick="showPanel('pricing',this)"><i class="bi bi-tag"></i> Pricing</a>
+        <a href="#" data-panel="media" data-perm="media" onclick="showPanel('media',this)"><i class="bi bi-images"></i> Media</a>
+        <a href="#" data-panel="activity" data-perm="activity" onclick="showPanel('activity',this)"><i class="bi bi-activity"></i> Activity</a>
+        <a href="#" data-panel="account" onclick="showPanel('account',this)"><i class="bi bi-key"></i> Password</a>
+        <a href="#" data-panel="backup" data-perm="backup" onclick="showPanel('backup',this)"><i class="bi bi-download"></i> Backup</a>
+        <a href="#" data-panel="settings" data-perm="settings" onclick="showPanel('settings',this)"><i class="bi bi-sliders"></i> Settings</a>
+        <hr style="border-color:var(--border);margin:1rem 1.5rem">
+        <a href="/" target="_blank"><i class="bi bi-box-arrow-up-right"></i> View Website</a>
+        <a href="#" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <div class="topbar">
+        <h4 id="panelTitle">Overview</h4>
+        <div class="d-flex align-items-center gap-3">
+          <div class="notif-wrap" id="notifWrap" style="display:none">
+            <button type="button" class="notif-btn" id="notifBtn" title="Notifications">
+              <i class="bi bi-bell"></i>
+              <span class="notif-badge" id="notifBadge">0</span>
+            </button>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button type="button" class="btn btn-sm btn-outline-light" style="font-size:0.7rem;padding:2px 8px" id="notifReadAll">Mark all read</button>
+              </div>
+              <div id="notifList"></div>
+            </div>
+          </div>
+          <button type="button" class="theme-btn" id="adminThemeToggle" title="Theme"><i class="bi bi-moon-stars" id="adminThemeIcon"></i></button>
+          <span class="text-muted" style="font-size:0.9rem">Welcome, <strong id="adminName">admin</strong> <span class="role-badge" id="adminRole">owner</span></span>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <div class="panel active" id="panel-overview">
+        <div class="stat-cards" id="statCards">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(108,92,231,0.2);color:#a29bfe"><i class="bi bi-people"></i></div>
+            <h3 id="statTeam">0</h3><p>Team Members</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,206,201,0.2);color:#00cec9"><i class="bi bi-briefcase"></i></div>
+            <h3 id="statProjects">0</h3><p>Projects</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(253,203,110,0.2);color:#fdcb6e"><i class="bi bi-gear"></i></div>
+            <h3 id="statServices">0</h3><p>Services</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(225,112,85,0.2);color:#e17055"><i class="bi bi-envelope"></i></div>
+            <h3 id="statMessages">0</h3><p>Messages</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,184,148,0.2);color:#00b894"><i class="bi bi-chat-quote"></i></div>
+            <h3 id="statTestimonials">0</h3><p>Testimonials</p>
+          </div>
+        </div>
+        <div class="panel" style="display:block" id="chartsPanel">
+          <h5 class="mb-3">Analytics (NPT data)</h5>
+          <div class="row g-3">
+            <div class="col-md-6"><canvas id="chartFinance" height="180"></canvas></div>
+            <div class="col-md-6"><canvas id="chartLeads" height="180"></canvas></div>
+          </div>
+          <div class="d-flex gap-3 mt-3 flex-wrap text-muted" id="chartTotals" style="font-size:0.9rem"></div>
+        </div>
+        <div class="panel" style="display:block">
+          <h5 class="mb-3">Quick Actions</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary btn-sm" onclick="showPanel('team');openTeamModal()"><i class="bi bi-plus me-1"></i>Add Team Member</button>
+            <button class="btn btn-primary btn-sm" onclick="showPanel('projects');openProjectModal()"><i class="bi bi-plus me-1"></i>Add Project</button>
+            <button class="btn btn-primary btn-sm" onclick="showPanel('services');openServiceModal()"><i class="bi bi-plus me-1"></i>Add Service</button>
+            <button class="btn btn-outline-light btn-sm" onclick="showPanel('messages')"><i class="bi bi-envelope me-1"></i>View Messages</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team -->
+      <div class="panel" id="panel-team">
+        <div class="panel-header">
+          <h5>Team Management</h5>
+          <button class="btn btn-primary btn-sm" onclick="openTeamModal()"><i class="bi bi-plus me-1"></i>Add Member</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Image</th><th>Name</th><th>Position</th><th>Email</th><th>Description</th><th>Actions</th></tr></thead>
+            <tbody id="teamTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="panel" id="panel-projects">
+        <div class="panel-header">
+          <h5>Project Management</h5>
+          <button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="bi bi-plus me-1"></i>Add Project</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Image</th><th>Title</th><th>Category</th><th>Technology</th><th>Actions</th></tr></thead>
+            <tbody id="projectTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div class="panel" id="panel-services">
+        <div class="panel-header">
+          <h5>Service Management</h5>
+          <button class="btn btn-primary btn-sm" onclick="openServiceModal()"><i class="bi bi-plus me-1"></i>Add Service</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Icon</th><th>Title</th><th>Description</th><th>Actions</th></tr></thead>
+            <tbody id="serviceTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Testimonials -->
+      <div class="panel" id="panel-testimonials">
+        <div class="panel-header">
+          <h5>Testimonial Management</h5>
+          <button class="btn btn-primary btn-sm" onclick="openTestimonialModal()"><i class="bi bi-plus me-1"></i>Add Review</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Name</th><th>Rating</th><th>Review</th><th>Actions</th></tr></thead>
+            <tbody id="testimonialTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="panel" id="panel-messages">
+        <div class="panel-header">
+          <h5>Contact Messages</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Actions</th></tr></thead>
+            <tbody id="messageTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      
+      
+      <!-- Marketing -->
+      <div class="panel" id="panel-marketing">
+        <div class="panel-header">
+          <h5>Marketing Log — Ka gayo / Ke garyo</h5>
+          <button class="btn btn-primary btn-sm" onclick="openMarketingModal()"><i class="bi bi-plus me-1"></i>Add Entry</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Who</th><th>Location</th><th>Activity</th><th>Channel</th><th>Campaign</th><th>Leads</th><th>Actions</th></tr></thead>
+            <tbody id="marketingTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Finance -->
+      <div class="panel" id="panel-finance">
+        <div class="panel-header">
+          <h5>Finance — Income & Expense</h5>
+          <button class="btn btn-primary btn-sm" onclick="openFinanceModal()"><i class="bi bi-plus me-1"></i>Add Entry</button>
+        </div>
+        <div class="stat-cards mb-3" id="financeSummary">
+          <div class="stat-card"><h3 id="finIncome">0</h3><p>Total Income</p></div>
+          <div class="stat-card"><h3 id="finExpense">0</h3><p>Total Expense</p></div>
+          <div class="stat-card"><h3 id="finBalance">0</h3><p>Balance</p></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Category</th><th>Source / Where</th><th>By</th><th>Actions</th></tr></thead>
+            <tbody id="financeTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Developer Tasks -->
+      <div class="panel" id="panel-devtools">
+        <div class="panel-header">
+          <h5>Developer Tasks — Progress & Work</h5>
+          <button class="btn btn-primary btn-sm" onclick="openDevModal()"><i class="bi bi-plus me-1"></i>Add Task</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Task</th><th>Project</th><th>Status</th><th>Progress</th><th>Hours</th><th>By</th><th>Actions</th></tr></thead>
+            <tbody id="devtoolsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      
+      
+      <div class="panel" id="panel-quotes">
+        <div class="panel-header"><h5>Quote Requests (Project Estimate)</h5></div>
+        <div class="table-responsive"><table class="table"><thead><tr>
+          <th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Package</th><th>Budget</th><th>Message</th><th></th>
+        </tr></thead><tbody id="quotesTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-invoices">
+        <div class="panel-header"><h5>Invoices</h5>
+          <button class="btn btn-primary btn-sm" onclick="openInvModal()"><i class="bi bi-plus"></i> New Invoice</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr>
+          <th>No.</th><th>Client</th><th>Total</th><th>Status</th><th>Due</th><th></th>
+        </tr></thead><tbody id="invTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-payments">
+        <div class="panel-header"><h5>Payments (eSewa / Khalti / Bank)</h5>
+          <button class="btn btn-primary btn-sm" onclick="openPayModal()"><i class="bi bi-plus"></i> Log Payment</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr>
+          <th>Date</th><th>Method</th><th>Amount</th><th>Client</th><th>Invoice</th><th>Status</th><th>Ref</th><th></th>
+        </tr></thead><tbody id="payTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-clients">
+        <div class="panel-header"><h5>Client Portal Accounts</h5>
+          <button class="btn btn-primary btn-sm" onclick="openClientModal()"><i class="bi bi-plus"></i> Add Client</button></div>
+        <p class="text-muted" style="font-size:0.85rem">Clients login at <code>/portal</code></p>
+        <div class="table-responsive"><table class="table"><thead><tr>
+          <th>Name</th><th>Email</th><th>Company</th><th>Projects</th><th></th>
+        </tr></thead><tbody id="clientTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-kanban">
+        <div class="panel-header"><h5>Leads Kanban</h5></div>
+        <div class="row g-2" id="kanbanBoard"></div>
+      </div>
+
+      <div class="panel" id="panel-blog">
+        <div class="panel-header"><h5>Blog CMS</h5>
+          <button class="btn btn-primary btn-sm" onclick="openBlogModal()"><i class="bi bi-plus"></i> New Post</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Title</th><th>Status</th><th>Author</th><th>Actions</th></tr></thead><tbody id="blogTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-leads">
+        <div class="panel-header"><h5>Lead Pipeline</h5>
+          <button class="btn btn-primary btn-sm" onclick="openLeadModal()"><i class="bi bi-plus"></i> Add Lead</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Status</th><th>Assigned</th><th>Actions</th></tr></thead><tbody id="leadsTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-tickets">
+        <div class="panel-header"><h5>Support Tickets</h5>
+          <button class="btn btn-primary btn-sm" onclick="openTicketModal()"><i class="bi bi-plus"></i> Add</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Subject</th><th>Client</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Actions</th></tr></thead><tbody id="ticketsTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-faq">
+        <div class="panel-header"><h5>FAQ</h5>
+          <button class="btn btn-primary btn-sm" onclick="openFaqModal()"><i class="bi bi-plus"></i> Add</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Question</th><th>Answer</th><th>Actions</th></tr></thead><tbody id="faqTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-pricing">
+        <div class="panel-header"><h5>Pricing Packages</h5>
+          <button class="btn btn-primary btn-sm" onclick="openPriceModal()"><i class="bi bi-plus"></i> Add</button></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Price</th><th>Highlight</th><th>Actions</th></tr></thead><tbody id="pricingTable"></tbody></table></div>
+      </div>
+      <div class="panel" id="panel-media">
+        <div class="panel-header"><h5>Media Library</h5>
+          <label class="btn btn-primary btn-sm mb-0"><i class="bi bi-upload"></i> Upload<input type="file" id="mediaUpload" accept="image/*" hidden></label></div>
+        <div class="row g-3" id="mediaGrid"></div>
+      </div>
+      <div class="panel" id="panel-account">
+        <div class="panel-header"><h5>Change Password</h5></div>
+        <form id="passForm" style="max-width:400px">
+          <div class="mb-3"><label class="form-label">Current password</label><input type="password" class="form-control" id="curPass" required></div>
+          <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" id="newPass" required minlength="6"></div>
+          <button class="btn btn-primary" type="submit">Update Password</button>
+        </form>
+      </div>
+      <div class="panel" id="panel-backup">
+        <div class="panel-header"><h5>Backup / Export</h5></div>
+        <p class="text-muted">Export all CMS data as JSON (Nepal time stamped).</p>
+        <button class="btn btn-primary" onclick="downloadBackup()"><i class="bi bi-download"></i> Download Backup</button>
+      </div>
+
+      <!-- Activity -->
+      <div class="panel" id="panel-activity">
+        <div class="panel-header"><h5>Team Activity Feed</h5>
+          <button class="btn btn-outline-light btn-sm" onclick="loadActivity()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+        <p class="text-muted mb-3" style="font-size:0.9rem">Sabai team member le ke kam gareko cha — yaha herna milcha. Argon lai email notification pani janchha.</p>
+        <div id="activityList"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="panel" id="panel-settings">
+        <div class="panel-header"><h5>Website Settings</h5></div>
+        <form id="settingsForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Company Name</label>
+              <input type="text" class="form-control" name="company_name" id="setCompany">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tagline</label>
+              <input type="text" class="form-control" name="tagline" id="setTagline">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Hero Text</label>
+              <input type="text" class="form-control" name="hero_text" id="setHero">
+            </div>
+            <div class="col-12">
+              <label class="form-label">About Content</label>
+              <textarea class="form-control" name="about_text" id="setAbout" rows="4"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Contact Email</label>
+              <input type="email" class="form-control" id="setEmail">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Contact Phone</label>
+              <input type="text" class="form-control" id="setPhone">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" id="setAddress">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">WhatsApp Number</label>
+              <input type="text" class="form-control" id="setWhatsapp">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Logo URL (or upload below)</label>
+              <input type="text" class="form-control" name="logo" id="setLogo">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Upload Logo</label>
+              <input type="file" class="form-control" name="logo_file" accept="image/*">
+            </div>
+            <div class="col-12"><hr style="border-color:var(--border)"><h6 class="text-muted">Background images (Admin only)</h6></div>
+            <div class="col-md-6">
+              <label class="form-label">Hero Background Image URL</label>
+              <input type="text" class="form-control" name="hero_bg" id="setHeroBg" placeholder="https://... or upload">
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2" id="btnClearHeroBg"><i class="bi bi-trash"></i> Remove Hero Background</button>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Upload Hero Background</label>
+              <input type="file" class="form-control" name="hero_bg_file" accept="image/*">
+              <div id="heroBgPreview" class="mt-2"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Site Background Image URL</label>
+              <input type="text" class="form-control" name="site_bg" id="setSiteBg" placeholder="optional full-site bg">
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2" id="btnClearSiteBg"><i class="bi bi-trash"></i> Remove Site Background</button>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Upload Site Background</label>
+              <input type="file" class="form-control" name="site_bg_file" accept="image/*">
+              <div id="siteBgPreview" class="mt-2"></div>
+            </div>
+            <div class="col-12"><hr style="border-color:var(--border)"></div>
+            <div class="col-md-4">
+              <label class="form-label">Facebook URL</label>
+              <input type="text" class="form-control" id="setFb">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Instagram URL</label>
+              <input type="text" class="form-control" id="setIg">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">LinkedIn URL</label>
+              <input type="text" class="form-control" id="setLi">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Twitter/X URL</label>
+              <input type="text" class="form-control" id="setTw">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">GitHub URL</label>
+              <input type="text" class="form-control" id="setGh">
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap">
+              <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Settings</button>
+              <button type="button" class="btn btn-outline-light" id="btnTestMail"><i class="bi bi-envelope me-1"></i>Test Contact Email</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Modal -->
+  <div class="modal fade" id="teamModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="teamModalTitle">Add Team Member</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="teamForm">
+          <div class="modal-body">
+            <input type="hidden" id="teamId">
+            <div class="mb-3">
+              <label class="form-label">Name *</label>
+              <input type="text" class="form-control" id="teamName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Position *</label>
+              <input type="text" class="form-control" id="teamPosition" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email (for notifications)</label>
+              <input type="email" class="form-control" id="teamEmail" placeholder="member@email.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="teamDesc" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Image URL</label>
+              <input type="text" class="form-control" id="teamImage">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Or Upload Image</label>
+              <input type="file" class="form-control" id="teamImageFile" accept="image/*">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Social Links (JSON)</label>
+              <input type="text" class="form-control" id="teamSocial" placeholder='{"linkedin":"url","github":"url"}'>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div class="modal fade" id="projectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectModalTitle">Add Project</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="projectForm">
+          <div class="modal-body">
+            <input type="hidden" id="projectId">
+            <div class="mb-3">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-control" id="projectTitle" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="projectDesc" rows="3"></textarea>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label">Category</label>
+                <input type="text" class="form-control" id="projectCategory">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Technology</label>
+                <input type="text" class="form-control" id="projectTech" placeholder="HTML, CSS, JS">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Live Link</label>
+              <input type="text" class="form-control" id="projectLink">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Image URL</label>
+              <input type="text" class="form-control" id="projectImage">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Or Upload Image</label>
+              <input type="file" class="form-control" id="projectImageFile" accept="image/*">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal fade" id="serviceModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="serviceModalTitle">Add Service</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="serviceForm">
+          <div class="modal-body">
+            <input type="hidden" id="serviceId">
+            <div class="mb-3">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-control" id="serviceTitle" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="serviceDesc" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Icon (Bootstrap Icons class)</label>
+              <input type="text" class="form-control" id="serviceIcon" placeholder="bi-code-slash">
+              <small class="text-muted">e.g. bi-palette, bi-code-slash, bi-phone, bi-graph-up-arrow</small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonial Modal -->
+  <div class="modal fade" id="testimonialModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="testimonialModalTitle">Add Review</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="testimonialForm">
+          <div class="modal-body">
+            <input type="hidden" id="testimonialId">
+            <div class="mb-3">
+              <label class="form-label">Name *</label>
+              <input type="text" class="form-control" id="testiName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Review *</label>
+              <textarea class="form-control" id="testiReview" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Rating (1-5)</label>
+              <select class="form-select" id="testiRating">
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Image URL</label>
+              <input type="text" class="form-control" id="testiImage">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Or Upload Image</label>
+              <input type="file" class="form-control" id="testiImageFile" accept="image/*">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Marketing Modal -->
+  <div class="modal fade" id="marketingModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Marketing Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="marketingForm">
+        <div class="modal-body">
+          <input type="hidden" id="mktId">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label">Date</label><input type="date" class="form-control" id="mktDate"></div>
+            <div class="col-6"><label class="form-label">Leads</label><input type="number" class="form-control" id="mktLeads" value="0" min="0"></div>
+            <div class="col-12"><label class="form-label">Location (Ka gayo)</label><input type="text" class="form-control" id="mktLocation" placeholder="Client office / Online / Event"></div>
+            <div class="col-12"><label class="form-label">Activity (Ke garyo)</label><input type="text" class="form-control" id="mktActivity" placeholder="Meeting, Ad run, Content post..."></div>
+            <div class="col-6"><label class="form-label">Channel</label>
+              <select class="form-select" id="mktChannel">
+                <option>Facebook</option><option>Instagram</option><option>Google</option>
+                <option>Offline</option><option>WhatsApp</option><option>Other</option>
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label">Campaign</label><input type="text" class="form-control" id="mktCampaign"></div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" id="mktNotes" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+
+  <!-- Finance Modal -->
+  <div class="modal fade" id="financeModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Finance Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="financeForm">
+        <div class="modal-body">
+          <input type="hidden" id="finId">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label">Date</label><input type="date" class="form-control" id="finDate"></div>
+            <div class="col-6"><label class="form-label">Type</label>
+              <select class="form-select" id="finType"><option value="income">Income</option><option value="expense">Expense</option></select>
+            </div>
+            <div class="col-6"><label class="form-label">Amount (Rs)</label><input type="number" class="form-control" id="finAmount" step="0.01" min="0" required></div>
+            <div class="col-6"><label class="form-label">Category</label>
+              <input type="text" class="form-control" id="finCategory" placeholder="Project / Ads / Salary / Tools">
+            </div>
+            <div class="col-12"><label class="form-label">Source / Where (Ka bata aayo / Ka gayo)</label>
+              <input type="text" class="form-control" id="finSource" placeholder="Client name or expense target">
+            </div>
+            <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" id="finDesc" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+
+  <!-- Dev Task Modal -->
+  <div class="modal fade" id="devModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Developer Task</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="devForm">
+        <div class="modal-body">
+          <input type="hidden" id="devId">
+          <div class="row g-2">
+            <div class="col-12"><label class="form-label">Task title *</label><input type="text" class="form-control" id="devTitle" required></div>
+            <div class="col-6"><label class="form-label">Project</label><input type="text" class="form-control" id="devProject"></div>
+            <div class="col-6"><label class="form-label">Status</label>
+              <select class="form-select" id="devStatus">
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="blocked">Blocked</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="col-4"><label class="form-label">Progress %</label><input type="number" class="form-control" id="devProgress" min="0" max="100" value="0"></div>
+            <div class="col-4"><label class="form-label">Hours</label><input type="number" class="form-control" id="devHours" step="0.5" min="0" value="0"></div>
+            <div class="col-4"><label class="form-label">Deadline</label><input type="date" class="form-control" id="devDeadline"></div>
+            <div class="col-12"><label class="form-label">Tech</label><input type="text" class="form-control" id="devTech" placeholder="HTML, Flask, React..."></div>
+            <div class="col-12"><label class="form-label">Description / Ke garyo</label><textarea class="form-control" id="devDesc" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+
+  
+<div class="modal fade" id="blogModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Blog Post</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="blogForm"><div class="modal-body">
+<input type="hidden" id="blogId">
+<input class="form-control mb-2" id="blogTitle" placeholder="Title *" required>
+<input class="form-control mb-2" id="blogSlug" placeholder="slug">
+<textarea class="form-control mb-2" id="blogExcerpt" rows="2" placeholder="Excerpt"></textarea>
+<textarea class="form-control mb-2" id="blogContent" rows="6" placeholder="Content"></textarea>
+<input class="form-control mb-2" id="blogImage" placeholder="Image URL">
+<select class="form-select mb-2" id="blogStatus"><option value="draft">Draft</option><option value="published">Published</option></select>
+<input class="form-control mb-2" id="blogSeoTitle" placeholder="SEO title">
+<input class="form-control mb-2" id="blogSeoDesc" placeholder="SEO description">
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
+</div></div></div>
+
+<div class="modal fade" id="leadModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Lead</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="leadForm"><div class="modal-body">
+<input type="hidden" id="leadId">
+<input class="form-control mb-2" id="leadName" placeholder="Name">
+<input class="form-control mb-2" id="leadEmail" placeholder="Email">
+<input class="form-control mb-2" id="leadPhone" placeholder="Phone">
+<input class="form-control mb-2" id="leadSource" placeholder="Source">
+<select class="form-select mb-2" id="leadStatus" onchange="toggleLeadWonFields()">
+<option value="new">New</option><option value="contacted">Contacted</option>
+<option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option>
+</select>
+<select class="form-select mb-2" id="leadAssigned"><option value="">Assigned to...</option></select>
+<div id="leadWonFields" class="d-none border rounded p-2 mb-2" style="border-color:var(--primary)!important;background:rgba(108,92,231,0.08)">
+  <small class="text-muted d-block mb-2"><i class="bi bi-trophy me-1"></i>Won deal details</small>
+  <input class="form-control mb-2" id="leadDealAmount" type="number" step="0.01" min="0" placeholder="Deal amount (Rs) e.g. 50000">
+  <input class="form-control mb-2" id="leadTimeline" placeholder="Project timeline e.g. 30 days / 2 months">
+  <input class="form-control mb-2" id="leadDeadline" type="date">
+</div>
+<textarea class="form-control mb-2" id="leadNotes" rows="2" placeholder="Notes"></textarea>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
+</div></div></div>
+
+<div class="modal fade" id="ticketModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="ticketForm"><div class="modal-body">
+<input type="hidden" id="ticketId">
+<input class="form-control mb-2" id="ticketSubject" placeholder="Subject *" required>
+<textarea class="form-control mb-2" id="ticketDesc" rows="3" placeholder="Description"></textarea>
+<select class="form-select mb-2" id="ticketClient"><option value="">Client name...</option></select>
+<input class="form-control mb-2" id="ticketEmail" placeholder="Client email (auto from client)">
+<select class="form-select mb-2" id="ticketStatus"><option value="open">Open</option><option value="in_progress">In Progress</option><option value="closed">Closed</option></select>
+<select class="form-select mb-2" id="ticketPriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+<select class="form-select mb-2" id="ticketAssigned"><option value="">Assigned to...</option></select>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
+</div></div></div>
+
+<div class="modal fade" id="faqModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">FAQ</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="faqForm"><div class="modal-body">
+<input type="hidden" id="faqId">
+<input class="form-control mb-2" id="faqQ" placeholder="Question *" required>
+<textarea class="form-control mb-2" id="faqA" rows="3" placeholder="Answer"></textarea>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
+</div></div></div>
+
+<div class="modal fade" id="priceModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Pricing Package</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="priceForm"><div class="modal-body">
+<input type="hidden" id="priceId">
+<input class="form-control mb-2" id="priceName" placeholder="Name *" required>
+<input class="form-control mb-2" id="pricePrice" placeholder="Price e.g. Rs 25,000+">
+<textarea class="form-control mb-2" id="priceDesc" rows="2" placeholder="Description"></textarea>
+<textarea class="form-control mb-2" id="priceFeatures" rows="4" placeholder="Features (one per line)"></textarea>
+<div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="priceHighlight"><label class="form-check-label" for="priceHighlight">Highlighted</label></div>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
+</div></div></div>
+
+  
+<div class="modal fade" id="invModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Invoice</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="invForm"><div class="modal-body">
+<input type="hidden" id="invId">
+<div class="row g-2">
+<div class="col-md-6"><input class="form-control" id="invClient" placeholder="Client name" required></div>
+<div class="col-md-6"><input class="form-control" id="invEmail" placeholder="Client email"></div>
+<div class="col-md-6"><input class="form-control" id="invPhone" placeholder="Phone"></div>
+<div class="col-md-6"><input class="form-control" id="invProject" placeholder="Project"></div>
+<div class="col-md-4"><input class="form-control" id="invDue" type="date"></div>
+<div class="col-md-4"><input class="form-control" id="invTax" type="number" step="0.01" value="0" placeholder="Tax"></div>
+<div class="col-md-4"><select class="form-select" id="invStatus"><option value="draft">Draft</option><option value="sent">Sent</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>
+<div class="col-12"><label class="form-label">Items (one per line: description | amount)</label>
+<textarea class="form-control" id="invItems" rows="4" placeholder="Website design | 25000&#10;Hosting 1 year | 5000"></textarea></div>
+<div class="col-12"><textarea class="form-control" id="invNotes" rows="2" placeholder="Notes"></textarea></div>
+</div></div>
+<div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div>
+</form></div></div></div>
+
+<div class="modal fade" id="payModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Payment Log</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="payForm"><div class="modal-body">
+<select class="form-select mb-2" id="payMethod"><option value="esewa">eSewa</option><option value="khalti">Khalti</option><option value="bank">Bank</option><option value="cash">Cash</option></select>
+<input class="form-control mb-2" id="payAmount" type="number" step="0.01" placeholder="Amount" required>
+<input class="form-control mb-2" id="payClient" placeholder="Client name">
+<input class="form-control mb-2" id="payInv" placeholder="Invoice no">
+<input class="form-control mb-2" id="payRef" placeholder="Transaction reference">
+<select class="form-select mb-2" id="payStatus"><option value="pending">Pending</option><option value="success">Success</option><option value="failed">Failed</option></select>
+<textarea class="form-control mb-2" id="payNotes" rows="2" placeholder="Notes"></textarea>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div>
+</form></div></div></div>
+
+<div class="modal fade" id="clientModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Client Account</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<form id="clientForm"><div class="modal-body">
+<input type="hidden" id="clId">
+<input class="form-control mb-2" id="clName" placeholder="Name">
+<input class="form-control mb-2" id="clEmail" type="email" placeholder="Email *" required>
+<input class="form-control mb-2" id="clCompany" placeholder="Company">
+<input class="form-control mb-2" id="clPass" type="password" placeholder="Password (default client123)">
+<label class="form-label">Link Projects</label>
+<div id="clProjectList" class="mb-2 p-2" style="max-height:160px;overflow:auto;border:1px solid var(--border);border-radius:8px;font-size:0.9rem">Loading projects...</div>
+<small class="text-muted">Select projects this client can see in portal</small>
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div>
+</form></div></div></div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const API = '';
+    let teamModal, projectModal, serviceModal, testimonialModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      teamModal = new bootstrap.Modal(document.getElementById('teamModal'));
+      projectModal = new bootstrap.Modal(document.getElementById('projectModal'));
+      serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
+      testimonialModal = new bootstrap.Modal(document.getElementById('testimonialModal'));
+      checkAuth();
+    });
+
+    function toast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const d = document.createElement('div');
+      d.className = 'admin-toast ' + type;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    let currentUser = null;
+    let userPerms = new Set();
+
+    async function checkAuth() {
+      try {
+        const res = await fetch(API + '/admin/check', { credentials: 'include' });
+        const data = await res.json();
+        if (data.logged_in) {
+          showDashboard(data.user);
+        }
+      } catch (e) {}
+    }
+
+    function showDashboard(user) {
+      currentUser = user || {};
+      userPerms = new Set(currentUser.permissions || []);
+      if (currentUser.role === 'owner') {
+        userPerms = new Set(['team','projects','services','testimonials','messages','settings','users','activity','stats','marketing','finance','devtools','blog','leads','tickets','faq','pricing','media','backup','quotes','invoices','payments','clients','kanban']);
+      }
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('adminName').textContent = currentUser.full_name || currentUser.username || 'admin';
+      const roleEl = document.getElementById('adminRole');
+      if (roleEl) roleEl.textContent = currentUser.role || 'helper';
+      // Hide nav items without permission
+      document.querySelectorAll('.sidebar-nav a[data-perm]').forEach(a => {
+        const perm = a.getAttribute('data-perm');
+        if (perm && !userPerms.has(perm)) a.classList.add('nav-hidden');
+        else a.classList.remove('nav-hidden');
+      });
+      loadStats();
+      loadActivity();
+      if (userPerms.has('team')) loadTeam();
+      if (userPerms.has('projects')) loadProjects();
+      if (userPerms.has('services')) loadServices();
+      if (userPerms.has('testimonials')) loadTestimonials();
+      if (userPerms.has('messages')) loadMessages();
+      if (userPerms.has('marketing')) loadMarketing();
+      if (userPerms.has('finance')) loadFinance();
+      if (userPerms.has('devtools')) loadDevtools();
+      if (userPerms.has('quotes') || userPerms.has('messages')) loadQuotes();
+      if (userPerms.has('invoices')) loadInvoices();
+      if (userPerms.has('payments')) loadPayments();
+      if (userPerms.has('clients')) loadClients();
+      if (userPerms.has('blog')) loadBlog();
+      loadCharts();
+      if (userPerms.has('leads')) loadLeads();
+      if (userPerms.has('tickets')) loadTickets();
+      if (userPerms.has('faq')) loadFaqAdmin();
+      if (userPerms.has('pricing')) loadPricingAdmin();
+      if (userPerms.has('media')) loadMedia();
+      if (userPerms.has('settings')) loadSettings();
+      initAdminTheme();
+    }
+
+    function initAdminTheme() {
+      const saved = localStorage.getItem('bam-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      const icon = document.getElementById('adminThemeIcon');
+      if (icon) icon.className = saved === 'light' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+      const btn = document.getElementById('adminThemeToggle');
+      if (btn && !btn._bound) {
+        btn._bound = true;
+        btn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('bam-theme', next);
+          const ic = document.getElementById('adminThemeIcon');
+          if (ic) ic.className = next === 'light' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+        });
+      }
+    }
+
+    async function loadActivity() {
+      try {
+        const res = await fetch(API + '/api/activity', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const el = document.getElementById('activityList');
+        if (!el) return;
+        if (!data.length) {
+          el.innerHTML = '<div class="empty-state"><i class="bi bi-activity d-block"></i>No activity yet</div>';
+          return;
+        }
+        el.innerHTML = data.map(a => `
+          <div class="activity-item">
+            <strong>${esc(a.user_name)}</strong>
+            <span class="badge-custom ms-1">${esc(a.action)}</span>
+            <span class="text-muted">${esc(a.target)}</span>
+            — ${esc(a.detail)}
+            <div class="act-time">${esc(a.created_at)}</div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+      try {
+        const res = await fetch(API + '/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            username: document.getElementById('loginUser').value.trim(),
+            password: document.getElementById('loginPass').value
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showDashboard(data.user || { username: document.getElementById('loginUser').value.trim(), role: 'owner', permissions: [] });
+        } else {
+          errEl.textContent = data.error || 'Login failed';
+          errEl.style.display = 'block';
+        }
+      } catch {
+        errEl.textContent = 'Network error';
+        errEl.style.display = 'block';
+      }
+      btn.disabled = false;
+    });
+
+    async function logout() {
+      await fetch(API + '/admin/logout', { method: 'POST', credentials: 'include' });
+      location.reload();
+    }
+
+    // Panels
+    function showPanel(name, el) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+      if (el) el.classList.add('active');
+      else {
+        const link = document.querySelector(`.sidebar-nav a[data-panel="${name}"]`);
+        if (link) link.classList.add('active');
+      }
+      const titles = {
+        overview: 'Overview', team: 'Team Management', projects: 'Project Management',
+        services: 'Service Management', testimonials: 'Testimonials',
+        messages: 'Contact Messages', marketing: 'Marketing Log', finance: 'Finance',
+        devtools: 'Developer Tasks', quotes: 'Quote Requests', invoices: 'Invoices', payments: 'Payments', clients: 'Client Portal', kanban: 'Kanban', blog: 'Blog CMS', leads: 'Lead Pipeline', tickets: 'Support Tickets', faq: 'FAQ', pricing: 'Pricing', media: 'Media Library', account: 'Password', backup: 'Backup', activity: 'Team Activity', settings: 'Website Settings'
+      };
+      if (name === 'activity') loadActivity();
+      if (name === 'marketing') loadMarketing();
+      if (name === 'finance') loadFinance();
+      if (name === 'devtools') loadDevtools();
+      if (name === 'quotes') loadQuotes();
+      if (name === 'invoices') loadInvoices();
+      if (name === 'payments') loadPayments();
+      if (name === 'clients') loadClients();
+      if (name === 'kanban') loadKanban();
+      if (name === 'blog') loadBlog();
+      if (name === 'leads') loadLeads();
+      if (name === 'tickets') loadTickets();
+      if (name === 'faq') loadFaqAdmin();
+      if (name === 'pricing') loadPricingAdmin();
+      if (name === 'media') loadMedia();
+      document.getElementById('panelTitle').textContent = titles[name] || name;
+      if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    // Stats
+    async function loadStats() {
+      try {
+        const res = await fetch(API + '/api/admin/stats', { credentials: 'include' });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById('statTeam').textContent = d.team;
+        document.getElementById('statProjects').textContent = d.projects;
+        document.getElementById('statServices').textContent = d.services;
+        document.getElementById('statMessages').textContent = d.messages;
+        document.getElementById('statTestimonials').textContent = d.testimonials;
+      } catch (e) {}
+    }
+
+    // ========== TEAM ==========
+    async function loadTeam() {
+      try {
+        const res = await fetch(API + '/api/team');
+        const data = await res.json();
+        const tbody = document.getElementById('teamTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="bi bi-people d-block"></i>No team members yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(m => `
+          <tr>
+            <td>${m.image ? `<img src="${esc(m.image)}" class="table-img" onerror="this.src=''">` : '<div class="table-img d-flex align-items-center justify-content-center"><i class="bi bi-person"></i></div>'}</td>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td><span class="badge-custom">${esc(m.position)}</span></td>
+            <td>${esc(m.email||'')}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.description)}</td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='editTeam(${JSON.stringify(m).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteTeam(${m.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    function openTeamModal(member) {
+      document.getElementById('teamForm').reset();
+      document.getElementById('teamId').value = '';
+      document.getElementById('teamModalTitle').textContent = 'Add Team Member';
+      if (member) {
+        document.getElementById('teamId').value = member.id;
+        document.getElementById('teamName').value = member.name || '';
+        document.getElementById('teamPosition').value = member.position || '';
+        document.getElementById('teamEmail').value = member.email || '';
+        document.getElementById('teamDesc').value = member.description || '';
+        document.getElementById('teamImage').value = member.image || '';
+        document.getElementById('teamSocial').value = typeof member.social_links === 'object'
+          ? JSON.stringify(member.social_links) : (member.social_links || '{}');
+        document.getElementById('teamModalTitle').textContent = 'Edit Team Member';
+      }
+      teamModal.show();
+    }
+    function editTeam(m) { openTeamModal(m); }
+
+    document.getElementById('teamForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('teamId').value;
+      const fd = new FormData();
+      fd.append('name', document.getElementById('teamName').value);
+      fd.append('position', document.getElementById('teamPosition').value);
+      fd.append('email', document.getElementById('teamEmail').value || '');
+      fd.append('description', document.getElementById('teamDesc').value);
+      fd.append('image', document.getElementById('teamImage').value);
+      fd.append('social_links', document.getElementById('teamSocial').value || '{}');
+      const file = document.getElementById('teamImageFile').files[0];
+      if (file) fd.append('image_file', file);
+
+      const url = id ? API + '/api/team/update/' + id : API + '/api/team/add';
+      const res = await fetch(url, { method: 'POST', credentials: 'include', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        toast(id ? 'Member updated' : 'Member added');
+        teamModal.hide();
+        loadTeam(); loadStats();
+      } else toast(data.error || 'Error', 'error');
+    });
+
+    async function deleteTeam(id) {
+      if (!confirm('Delete this team member?')) return;
+      const res = await fetch(API + '/api/team/delete/' + id, { method: 'POST', credentials: 'include' });
+      if (res.ok) { toast('Deleted'); loadTeam(); loadStats(); }
+      else toast('Error', 'error');
+    }
+
+    // ========== PROJECTS ==========
+    async function loadProjects() {
+      try {
+        const res = await fetch(API + '/api/projects');
+        const data = await res.json();
+        const tbody = document.getElementById('projectTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><i class="bi bi-briefcase d-block"></i>No projects yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(p => `
+          <tr>
+            <td>${p.image ? `<img src="${esc(p.image)}" class="table-img">` : '<div class="table-img d-flex align-items-center justify-content-center"><i class="bi bi-window"></i></div>'}</td>
+            <td><strong>${esc(p.title)}</strong></td>
+            <td><span class="badge-custom">${esc(p.category)}</span></td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.technology)}</td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='editProject(${JSON.stringify(p).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteProject(${p.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function openProjectModal(p) {
+      document.getElementById('projectForm').reset();
+      document.getElementById('projectId').value = '';
+      document.getElementById('projectModalTitle').textContent = 'Add Project';
+      if (p) {
+        document.getElementById('projectId').value = p.id;
+        document.getElementById('projectTitle').value = p.title || '';
+        document.getElementById('projectDesc').value = p.description || '';
+        document.getElementById('projectCategory').value = p.category || '';
+        document.getElementById('projectTech').value = p.technology || '';
+        document.getElementById('projectLink').value = p.link || '';
+        document.getElementById('projectImage').value = p.image || '';
+        document.getElementById('projectModalTitle').textContent = 'Edit Project';
+      }
+      projectModal.show();
+    }
+    function editProject(p) { openProjectModal(p); }
+
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('projectId').value;
+      const fd = new FormData();
+      fd.append('title', document.getElementById('projectTitle').value);
+      fd.append('description', document.getElementById('projectDesc').value);
+      fd.append('category', document.getElementById('projectCategory').value);
+      fd.append('technology', document.getElementById('projectTech').value);
+      fd.append('link', document.getElementById('projectLink').value);
+      fd.append('image', document.getElementById('projectImage').value);
+      const file = document.getElementById('projectImageFile').files[0];
+      if (file) fd.append('image_file', file);
+
+      const url = id ? API + '/api/project/update/' + id : API + '/api/project/add';
+      const res = await fetch(url, { method: 'POST', credentials: 'include', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        toast(id ? 'Project updated' : 'Project added');
+        projectModal.hide();
+        loadProjects(); loadStats();
+      } else toast(data.error || 'Error', 'error');
+    });
+
+    async function deleteProject(id) {
+      if (!confirm('Delete this project?')) return;
+      const res = await fetch(API + '/api/project/delete/' + id, { method: 'POST', credentials: 'include' });
+      if (res.ok) { toast('Deleted'); loadProjects(); loadStats(); }
+      else toast('Error', 'error');
+    }
+
+    // ========== SERVICES ==========
+    async function loadServices() {
+      try {
+        const res = await fetch(API + '/api/services');
+        const data = await res.json();
+        const tbody = document.getElementById('serviceTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="bi bi-gear d-block"></i>No services yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(s => `
+          <tr>
+            <td><i class="bi ${esc(s.icon || 'bi-code-slash')} fs-4" style="color:#a29bfe"></i></td>
+            <td><strong>${esc(s.title)}</strong></td>
+            <td style="max-width:300px">${esc(s.description)}</td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='editService(${JSON.stringify(s).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteService(${s.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function openServiceModal(s) {
+      document.getElementById('serviceForm').reset();
+      document.getElementById('serviceId').value = '';
+      document.getElementById('serviceModalTitle').textContent = 'Add Service';
+      if (s) {
+        document.getElementById('serviceId').value = s.id;
+        document.getElementById('serviceTitle').value = s.title || '';
+        document.getElementById('serviceDesc').value = s.description || '';
+        document.getElementById('serviceIcon').value = s.icon || '';
+        document.getElementById('serviceModalTitle').textContent = 'Edit Service';
+      }
+      serviceModal.show();
+    }
+    function editService(s) { openServiceModal(s); }
+
+    document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('serviceId').value;
+      const body = {
+        title: document.getElementById('serviceTitle').value,
+        description: document.getElementById('serviceDesc').value,
+        icon: document.getElementById('serviceIcon').value || 'bi-code-slash'
+      };
+      const url = id ? API + '/api/service/update/' + id : API + '/api/service/add';
+      const res = await fetch(url, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(id ? 'Service updated' : 'Service added');
+        serviceModal.hide();
+        loadServices(); loadStats();
+      } else toast(data.error || 'Error', 'error');
+    });
+
+    async function deleteService(id) {
+      if (!confirm('Delete this service?')) return;
+      const res = await fetch(API + '/api/service/delete/' + id, { method: 'POST', credentials: 'include' });
+      if (res.ok) { toast('Deleted'); loadServices(); loadStats(); }
+      else toast('Error', 'error');
+    }
+
+    // ========== TESTIMONIALS ==========
+    async function loadTestimonials() {
+      try {
+        const res = await fetch(API + '/api/testimonials');
+        const data = await res.json();
+        const tbody = document.getElementById('testimonialTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="bi bi-chat-quote d-block"></i>No testimonials yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(t => {
+          const stars = '★'.repeat(t.rating || 5);
+          return `
+            <tr>
+              <td><strong>${esc(t.name)}</strong></td>
+              <td class="stars-display">${stars}</td>
+              <td style="max-width:300px">${esc(t.review)}</td>
+              <td>
+                <button class="btn btn-outline-light btn-sm me-1" onclick='editTestimonial(${JSON.stringify(t).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteTestimonial(${t.id})"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    function openTestimonialModal(t) {
+      document.getElementById('testimonialForm').reset();
+      document.getElementById('testimonialId').value = '';
+      document.getElementById('testimonialModalTitle').textContent = 'Add Review';
+      if (t) {
+        document.getElementById('testimonialId').value = t.id;
+        document.getElementById('testiName').value = t.name || '';
+        document.getElementById('testiReview').value = t.review || '';
+        document.getElementById('testiRating').value = t.rating || 5;
+        document.getElementById('testiImage').value = t.image || '';
+        document.getElementById('testimonialModalTitle').textContent = 'Edit Review';
+      }
+      testimonialModal.show();
+    }
+    function editTestimonial(t) { openTestimonialModal(t); }
+
+    document.getElementById('testimonialForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('testimonialId').value;
+      const fd = new FormData();
+      fd.append('name', document.getElementById('testiName').value);
+      fd.append('review', document.getElementById('testiReview').value);
+      fd.append('rating', document.getElementById('testiRating').value);
+      fd.append('image', document.getElementById('testiImage').value);
+      const file = document.getElementById('testiImageFile').files[0];
+      if (file) fd.append('image_file', file);
+
+      const url = id ? API + '/api/testimonial/update/' + id : API + '/api/testimonial/add';
+      const res = await fetch(url, { method: 'POST', credentials: 'include', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        toast(id ? 'Review updated' : 'Review added');
+        testimonialModal.hide();
+        loadTestimonials(); loadStats();
+      } else toast(data.error || 'Error', 'error');
+    });
+
+    async function deleteTestimonial(id) {
+      if (!confirm('Delete this review?')) return;
+      const res = await fetch(API + '/api/testimonial/delete/' + id, { method: 'POST', credentials: 'include' });
+      if (res.ok) { toast('Deleted'); loadTestimonials(); loadStats(); }
+      else toast('Error', 'error');
+    }
+
+    // ========== MESSAGES ==========
+    async function loadMessages() {
+      try {
+        const res = await fetch(API + '/api/messages', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('messageTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="bi bi-envelope d-block"></i>No messages yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(m => `
+          <tr>
+            <td style="white-space:nowrap;font-size:0.85rem">${esc(m.date)}</td>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td><a href="mailto:${esc(m.email)}" style="color:#a29bfe">${esc(m.email)}</a></td>
+            <td>${esc(m.phone)}</td>
+            <td style="max-width:250px">${esc(m.message)}</td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteMessage(${m.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function deleteMessage(id) {
+      if (!confirm('Delete this message?')) return;
+      const res = await fetch(API + '/api/message/delete/' + id, { method: 'POST', credentials: 'include' });
+      if (res.ok) { toast('Deleted'); loadMessages(); loadStats(); }
+      else toast('Error', 'error');
+    }
+
+    // ========== SETTINGS ==========
+    async function loadSettings() {
+      try {
+        const res = await fetch(API + '/api/settings');
+        const s = await res.json();
+        if (!s) return;
+        document.getElementById('setCompany').value = s.company_name || '';
+        document.getElementById('setTagline').value = s.tagline || '';
+        document.getElementById('setHero').value = s.hero_text || '';
+        const hbg=document.getElementById('setHeroBg'); if(hbg) hbg.value=s.hero_bg||'';
+        const sbg=document.getElementById('setSiteBg'); if(sbg) sbg.value=s.site_bg||'';
+        const prev=document.getElementById('heroBgPreview');
+        if(prev) prev.innerHTML = s.hero_bg ? '<img src="'+esc(s.hero_bg)+'" style="max-height:80px;border-radius:8px">' : '<span class="text-muted">No hero background</span>';
+        const prev2=document.getElementById('siteBgPreview');
+        if(prev2) prev2.innerHTML = s.site_bg ? '<img src="'+esc(s.site_bg)+'" style="max-height:80px;border-radius:8px">' : '<span class="text-muted">No site background</span>';
+        document.getElementById('setAbout').value = s.about_text || '';
+        document.getElementById('setLogo').value = s.logo || '';
+        if (s.contact) {
+          document.getElementById('setEmail').value = s.contact.email || '';
+          document.getElementById('setPhone').value = s.contact.phone || '';
+          document.getElementById('setAddress').value = s.contact.address || '';
+          document.getElementById('setWhatsapp').value = s.contact.whatsapp || '';
+        }
+        if (s.social_links) {
+          document.getElementById('setFb').value = s.social_links.facebook || '';
+          document.getElementById('setIg').value = s.social_links.instagram || '';
+          document.getElementById('setLi').value = s.social_links.linkedin || '';
+          document.getElementById('setTw').value = s.social_links.twitter || '';
+          document.getElementById('setGh').value = s.social_links.github || '';
+        }
+      } catch (e) {}
+    }
+
+    
+    async function clearBackground(which){
+      if(!confirm('Remove ' + which + ' background?')) return;
+      const res = await fetch(API + '/api/settings/clear-bg', {
+        method: 'POST', credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ which })
+      });
+      const j = await res.json();
+      if(res.ok){
+        toast('Background removed');
+        if(which === 'hero' || which === 'both'){
+          const h = document.getElementById('setHeroBg'); if(h) h.value = '';
+          const p = document.getElementById('heroBgPreview'); if(p) p.innerHTML = '<span class="text-muted">No hero background</span>';
+        }
+        if(which === 'site' || which === 'both'){
+          const s = document.getElementById('setSiteBg'); if(s) s.value = '';
+          const p2 = document.getElementById('siteBgPreview'); if(p2) p2.innerHTML = '<span class="text-muted">No site background</span>';
+        }
+        loadSettings();
+      } else toast(j.error || 'Failed', 'error');
+    }
+    document.getElementById('btnClearHeroBg')?.addEventListener('click', () => clearBackground('hero'));
+    document.getElementById('btnClearSiteBg')?.addEventListener('click', () => clearBackground('site'));
+
+    document.getElementById('btnTestMail')?.addEventListener('click', async () => {
+      const res = await fetch(API + '/api/admin/test-mail', { method: 'POST', credentials: 'include' });
+      const j = await res.json();
+      toast(j.message || (j.success ? 'OK' : 'Failed'), j.success ? 'success' : 'error');
+    });
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      fd.set('contact', JSON.stringify({
+        email: document.getElementById('setEmail').value,
+        phone: document.getElementById('setPhone').value,
+        address: document.getElementById('setAddress').value,
+        whatsapp: document.getElementById('setWhatsapp').value
+      }));
+      fd.set('social_links', JSON.stringify({
+        facebook: document.getElementById('setFb').value,
+        instagram: document.getElementById('setIg').value,
+        linkedin: document.getElementById('setLi').value,
+        twitter: document.getElementById('setTw').value,
+        github: document.getElementById('setGh').value
+      }));
+      const res = await fetch(API + '/api/settings/update', {
+        method: 'POST', credentials: 'include', body: fd
+      });
+      if (res.ok) toast('Settings saved');
+      else toast('Error saving settings', 'error');
+    });
+
+    
+    // ===== Marketing =====
+    let marketingModal;
+    function openMarketingModal(item) {
+      if (!marketingModal) marketingModal = new bootstrap.Modal(document.getElementById('marketingModal'));
+      document.getElementById('marketingForm').reset();
+      document.getElementById('mktId').value = '';
+      document.getElementById('mktDate').value = new Date().toISOString().slice(0,10);
+      if (item) {
+        document.getElementById('mktId').value = item.id;
+        document.getElementById('mktDate').value = item.date || '';
+        document.getElementById('mktLocation').value = item.location || '';
+        document.getElementById('mktActivity').value = item.activity || '';
+        document.getElementById('mktChannel').value = item.channel || 'Facebook';
+        document.getElementById('mktCampaign').value = item.campaign || '';
+        document.getElementById('mktLeads').value = item.leads || 0;
+        document.getElementById('mktNotes').value = item.notes || '';
+      }
+      marketingModal.show();
+    }
+    async function loadMarketing() {
+      try {
+        const res = await fetch(API + '/api/marketing', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('marketingTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No marketing entries yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(m => `
+          <tr>
+            <td>${esc(m.date)}</td><td>${esc(m.user_name)}</td><td>${esc(m.location)}</td>
+            <td>${esc(m.activity)}</td><td><span class="badge-custom">${esc(m.channel)}</span></td>
+            <td>${esc(m.campaign)}</td><td><strong>${m.leads}</strong></td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='openMarketingModal(${JSON.stringify(m).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteMarketing(${m.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>`).join('');
+      } catch(e) {}
+    }
+    document.getElementById('marketingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mktId').value;
+      const body = {
+        date: document.getElementById('mktDate').value,
+        location: document.getElementById('mktLocation').value,
+        activity: document.getElementById('mktActivity').value,
+        channel: document.getElementById('mktChannel').value,
+        campaign: document.getElementById('mktCampaign').value,
+        leads: document.getElementById('mktLeads').value,
+        notes: document.getElementById('mktNotes').value
+      };
+      const url = id ? API + '/api/marketing/update/' + id : API + '/api/marketing/add';
+      const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      if (res.ok) { toast('Saved'); marketingModal.hide(); loadMarketing(); loadActivity(); loadStats(); }
+      else toast('Error', 'error');
+    });
+    async function deleteMarketing(id) {
+      if (!confirm('Delete this entry?')) return;
+      const res = await fetch(API + '/api/marketing/delete/' + id, { method:'POST', credentials:'include' });
+      if (res.ok) { toast('Deleted'); loadMarketing(); loadStats(); }
+    }
+
+    // ===== Finance =====
+    let financeModal;
+    function openFinanceModal(item) {
+      if (!financeModal) financeModal = new bootstrap.Modal(document.getElementById('financeModal'));
+      document.getElementById('financeForm').reset();
+      document.getElementById('finId').value = '';
+      document.getElementById('finDate').value = new Date().toISOString().slice(0,10);
+      if (item) {
+        document.getElementById('finId').value = item.id;
+        document.getElementById('finDate').value = item.date || '';
+        document.getElementById('finType').value = item.entry_type || 'income';
+        document.getElementById('finAmount').value = item.amount || 0;
+        document.getElementById('finCategory').value = item.category || '';
+        document.getElementById('finSource').value = item.source || '';
+        document.getElementById('finDesc').value = item.description || '';
+      }
+      financeModal.show();
+    }
+    async function loadFinance() {
+      try {
+        const res = await fetch(API + '/api/finance', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('finIncome').textContent = 'Rs ' + (data.summary.income || 0).toLocaleString();
+        document.getElementById('finExpense').textContent = 'Rs ' + (data.summary.expense || 0).toLocaleString();
+        document.getElementById('finBalance').textContent = 'Rs ' + (data.summary.balance || 0).toLocaleString();
+        const tbody = document.getElementById('financeTable');
+        if (!data.entries.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No finance entries yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.entries.map(f => `
+          <tr>
+            <td>${esc(f.date)}</td>
+            <td><span class="badge-custom" style="${f.entry_type==='income'?'color:#00b894':'color:#e17055'}">${esc(f.entry_type)}</span></td>
+            <td><strong>Rs ${Number(f.amount).toLocaleString()}</strong></td>
+            <td>${esc(f.category)}</td><td>${esc(f.source)}</td><td>${esc(f.user_name)}</td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='openFinanceModal(${JSON.stringify(f).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteFinance(${f.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>`).join('');
+      } catch(e) {}
+    }
+    document.getElementById('financeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('finId').value;
+      const body = {
+        date: document.getElementById('finDate').value,
+        entry_type: document.getElementById('finType').value,
+        amount: document.getElementById('finAmount').value,
+        category: document.getElementById('finCategory').value,
+        source: document.getElementById('finSource').value,
+        description: document.getElementById('finDesc').value
+      };
+      const url = id ? API + '/api/finance/update/' + id : API + '/api/finance/add';
+      const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      if (res.ok) { toast('Saved'); financeModal.hide(); loadFinance(); loadActivity(); }
+      else toast('Error', 'error');
+    });
+    async function deleteFinance(id) {
+      if (!confirm('Delete this entry?')) return;
+      const res = await fetch(API + '/api/finance/delete/' + id, { method:'POST', credentials:'include' });
+      if (res.ok) { toast('Deleted'); loadFinance(); }
+    }
+
+    // ===== Developer Tasks =====
+    let devModal;
+    function openDevModal(item) {
+      if (!devModal) devModal = new bootstrap.Modal(document.getElementById('devModal'));
+      document.getElementById('devForm').reset();
+      document.getElementById('devId').value = '';
+      document.getElementById('devProgress').value = 0;
+      if (item) {
+        document.getElementById('devId').value = item.id;
+        document.getElementById('devTitle').value = item.title || '';
+        document.getElementById('devProject').value = item.project || '';
+        document.getElementById('devStatus').value = item.status || 'todo';
+        document.getElementById('devProgress').value = item.progress || 0;
+        document.getElementById('devHours').value = item.hours || 0;
+        document.getElementById('devDeadline').value = item.deadline || '';
+        document.getElementById('devTech').value = item.tech || '';
+        document.getElementById('devDesc').value = item.description || '';
+      }
+      devModal.show();
+    }
+    async function loadDevtools() {
+      try {
+        const res = await fetch(API + '/api/devtools', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('devtoolsTable');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No tasks yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(d => `
+          <tr>
+            <td><strong>${esc(d.title)}</strong><div class="text-muted" style="font-size:0.8rem">${esc(d.description).slice(0,60)}</div></td>
+            <td>${esc(d.project)}</td>
+            <td><span class="badge-custom">${esc(d.status)}</span></td>
+            <td>
+              <div class="progress" style="height:8px;background:rgba(255,255,255,0.1)">
+                <div class="progress-bar" style="width:${d.progress}%;background:var(--primary)"></div>
+              </div>
+              <small>${d.progress}%</small>
+            </td>
+            <td>${d.hours}h</td><td>${esc(d.user_name)}</td>
+            <td>
+              <button class="btn btn-outline-light btn-sm me-1" onclick='openDevModal(${JSON.stringify(d).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteDev(${d.id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>`).join('');
+      } catch(e) {}
+    }
+    document.getElementById('devForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('devId').value;
+      const body = {
+        title: document.getElementById('devTitle').value,
+        project: document.getElementById('devProject').value,
+        status: document.getElementById('devStatus').value,
+        progress: document.getElementById('devProgress').value,
+        hours: document.getElementById('devHours').value,
+        deadline: document.getElementById('devDeadline').value,
+        tech: document.getElementById('devTech').value,
+        description: document.getElementById('devDesc').value
+      };
+      const url = id ? API + '/api/devtools/update/' + id : API + '/api/devtools/add';
+      const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      if (res.ok) { toast('Saved'); devModal.hide(); loadDevtools(); loadActivity(); loadStats(); }
+      else toast('Error', 'error');
+    });
+    async function deleteDev(id) {
+      if (!confirm('Delete this task?')) return;
+      const res = await fetch(API + '/api/devtools/delete/' + id, { method:'POST', credentials:'include' });
+      if (res.ok) { toast('Deleted'); loadDevtools(); loadStats(); }
+    }
+
+    
+    // ===== Notifications (Argon / owner only) =====
+    function setupNotifications() {
+      const wrap = document.getElementById('notifWrap');
+      if (!wrap) return;
+      if (currentUser && currentUser.role === 'owner') {
+        wrap.style.display = 'block';
+        loadNotifications();
+        setInterval(loadNotifications, 30000); // poll every 30s
+      } else {
+        wrap.style.display = 'none';
+      }
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (btn && !btn._bound) {
+        btn._bound = true;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dd.classList.toggle('open');
+          if (dd.classList.contains('open')) loadNotifications();
+        });
+        document.addEventListener('click', () => dd.classList.remove('open'));
+        dd.addEventListener('click', (e) => e.stopPropagation());
+      }
+      const readAll = document.getElementById('notifReadAll');
+      if (readAll && !readAll._bound) {
+        readAll._bound = true;
+        readAll.addEventListener('click', async () => {
+          await fetch(API + '/api/notifications/read-all', { method: 'POST', credentials: 'include' });
+          loadNotifications();
+        });
+      }
+    }
+
+    async function loadNotifications() {
+      if (!currentUser || currentUser.role !== 'owner') return;
+      try {
+        const res = await fetch(API + '/api/notifications', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const badge = document.getElementById('notifBadge');
+        const list = document.getElementById('notifList');
+        const unread = data.unread || 0;
+        if (badge) {
+          badge.textContent = unread > 99 ? '99+' : unread;
+          badge.classList.toggle('show', unread > 0);
+        }
+        if (!list) return;
+        const items = data.items || [];
+        if (!items.length) {
+          list.innerHTML = '<div class="notif-item text-muted" style="text-align:center">No notifications</div>';
+          return;
+        }
+        list.innerHTML = items.map(n => `
+          <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="markNotifRead(${n.id})">
+            <div class="n-title">${esc(n.title)}</div>
+            <div class="n-body">${esc(n.body)}</div>
+            <div class="n-time">${esc(n.created_at)}</div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function markNotifRead(id) {
+      await fetch(API + '/api/notifications/read/' + id, { method: 'POST', credentials: 'include' });
+      loadNotifications();
+    }
+
+    
+    // Blog
+    let blogModal;
+    function openBlogModal(item) {
+      if (!blogModal) blogModal = new bootstrap.Modal(document.getElementById('blogModal'));
+      document.getElementById('blogForm').reset(); document.getElementById('blogId').value='';
+      if (item) {
+        blogId.value=item.id; blogTitle.value=item.title||''; blogSlug.value=item.slug||'';
+        blogExcerpt.value=item.excerpt||''; blogContent.value=item.content||'';
+        blogImage.value=item.image||''; blogStatus.value=item.status||'draft';
+        blogSeoTitle.value=item.seo_title||''; blogSeoDesc.value=item.seo_description||'';
+      }
+      blogModal.show();
+    }
+    async function loadBlog() {
+      const res = await fetch(API+'/api/admin/blog',{credentials:'include'}); if(!res.ok)return;
+      const data = await res.json();
+      blogTable.innerHTML = data.map(p=>`<tr><td>${esc(p.title)}</td><td>${esc(p.status)}</td><td>${esc(p.author)}</td>
+        <td><button class="btn btn-outline-light btn-sm me-1" onclick='openBlogModal(${JSON.stringify(p).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger btn-sm" onclick="delBlog(${p.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="4">No posts</td></tr>';
+    }
+    document.getElementById('blogForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id=blogId.value;
+      const body={title:blogTitle.value,slug:blogSlug.value,excerpt:blogExcerpt.value,content:blogContent.value,image:blogImage.value,status:blogStatus.value,seo_title:blogSeoTitle.value,seo_description:blogSeoDesc.value};
+      const res=await fetch(id?API+'/api/blog/update/'+id:API+'/api/blog/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Saved');blogModal.hide();loadBlog();} else toast('Error','error');
+    });
+    async function delBlog(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/blog/delete/'+id,{method:'POST',credentials:'include'}); loadBlog(); }
+
+    // Leads
+    let leadModal;
+    let cachedTeam = [];
+    let cachedClients = [];
+    async function ensureTeamClients() {
+      try {
+        if (!cachedTeam.length) {
+          const r = await fetch(API + '/api/team', {credentials:'include'});
+          cachedTeam = await r.json();
+        }
+      } catch(e){}
+      try {
+        if (!cachedClients.length) {
+          const r = await fetch(API + '/api/clients', {credentials:'include'});
+          if (r.ok) cachedClients = await r.json();
+        }
+      } catch(e){}
+    }
+    function fillAssigneeSelect(sel, selected) {
+      const cur = selected || '';
+      sel.innerHTML = '<option value="">Assigned to...</option>' +
+        cachedTeam.map(t => `<option value="${esc(t.name)}" ${t.name===cur?'selected':''}>${esc(t.name)}${t.email?' ('+esc(t.email)+')':''}</option>`).join('');
+      if (cur && !cachedTeam.some(t => t.name === cur)) {
+        sel.innerHTML += `<option value="${esc(cur)}" selected>${esc(cur)}</option>`;
+      }
+    }
+    function fillClientSelect(sel, selected) {
+      const cur = selected || '';
+      sel.innerHTML = '<option value="">Client name...</option>' +
+        cachedClients.map(c => `<option value="${esc(c.name||c.email)}" data-email="${esc(c.email||'')}" ${ (c.name||c.email)===cur ?'selected':''}>${esc(c.name||c.email)}</option>`).join('');
+      if (cur && !cachedClients.some(c => (c.name||c.email) === cur)) {
+        sel.innerHTML += `<option value="${esc(cur)}" selected>${esc(cur)}</option>`;
+      }
+    }
+    async function openLeadModal(item){
+      if(!leadModal) leadModal=new bootstrap.Modal(document.getElementById('leadModal'));
+      await ensureTeamClients();
+      leadForm.reset(); leadId.value='';
+      fillAssigneeSelect(document.getElementById('leadAssigned'), item ? (item.assigned_to||'') : '');
+      const da=document.getElementById('leadDealAmount'), tl=document.getElementById('leadTimeline'), dl=document.getElementById('leadDeadline');
+      if(da) da.value=''; if(tl) tl.value=''; if(dl) dl.value='';
+      if(item){
+        leadId.value=item.id; leadName.value=item.name||''; leadEmail.value=item.email||'';
+        leadPhone.value=item.phone||''; leadSource.value=item.source||'';
+        leadStatus.value=item.status||'new'; leadNotes.value=item.notes||'';
+        if(da) da.value=item.deal_amount||'';
+        if(tl) tl.value=item.project_timeline||'';
+        if(dl) dl.value=item.project_deadline||'';
+      }
+      if(typeof toggleLeadWonFields==='function') toggleLeadWonFields();
+      leadModal.show();
+    }
+    function toggleLeadWonFields(){
+      const won=(document.getElementById('leadStatus').value||'')==='won';
+      const box=document.getElementById('leadWonFields');
+      if(box) box.classList.toggle('d-none', !won);
+    }
+    async function loadLeads(){
+      const res=await fetch(API+'/api/leads',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      leadsTable.innerHTML=data.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.email)}<br>${esc(l.phone)}</td><td>${esc(l.source)}</td><td><span class="badge-custom">${esc(l.status)}</span>${l.status==='won'&&l.deal_amount?`<br><small class="text-success">Rs ${Number(l.deal_amount).toLocaleString()}${l.project_timeline?' · '+esc(l.project_timeline):''}</small>`:''}</td><td>${esc(l.assigned_to)}</td>
+        <td><button class="btn btn-outline-light btn-sm me-1" onclick='openLeadModal(${JSON.stringify(l).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger btn-sm" onclick="delLead(${l.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="6">No leads</td></tr>';
+    }
+    document.getElementById('leadForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id=leadId.value;
+      const status=leadStatus.value;
+      if(status==='won'){
+        const amt=document.getElementById('leadDealAmount').value;
+        if(!amt||Number(amt)<=0){ toast('Won status ma deal amount (Rs) required','error'); return; }
+      }
+      const body={
+        name:leadName.value,email:leadEmail.value,phone:leadPhone.value,
+        source:leadSource.value,status:status,assigned_to:leadAssigned.value,notes:leadNotes.value,
+        deal_amount:document.getElementById('leadDealAmount').value||0,
+        project_timeline:document.getElementById('leadTimeline').value||'',
+        project_deadline:document.getElementById('leadDeadline').value||''
+      };
+      const res=await fetch(id?API+'/api/leads/update/'+id:API+'/api/leads/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){
+        toast(status==='won'?'Done! Lead WON — Finance ma income add भयो. Assigned + admin notified.':'Done! Lead saved. Assigned user notified.');
+        leadModal.hide(); loadLeads();
+      } else toast('Error','error');
+    });
+    async function delLead(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/leads/delete/'+id,{method:'POST',credentials:'include'}); loadLeads(); }
+
+    // Tickets
+    let ticketModal;
+    async function openTicketModal(item){
+      if(!ticketModal) ticketModal=new bootstrap.Modal(document.getElementById('ticketModal'));
+      await ensureTeamClients();
+      ticketForm.reset(); ticketId.value='';
+      fillClientSelect(document.getElementById('ticketClient'), item ? (item.client_name||'') : '');
+      fillAssigneeSelect(document.getElementById('ticketAssigned'), item ? (item.assigned_to||'') : '');
+      if(item){ ticketId.value=item.id; ticketSubject.value=item.subject||''; ticketDesc.value=item.description||''; ticketEmail.value=item.client_email||''; ticketStatus.value=item.status||'open'; ticketPriority.value=item.priority||'medium'; }
+      // auto-fill email when client changes
+      const clientSel = document.getElementById('ticketClient');
+      clientSel.onchange = function(){
+        const opt = this.options[this.selectedIndex];
+        if (opt && opt.dataset.email) document.getElementById('ticketEmail').value = opt.dataset.email;
+      };
+      ticketModal.show();
+    }
+    async function loadTickets(){
+      const res=await fetch(API+'/api/tickets',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      ticketsTable.innerHTML=data.map(t=>`<tr><td>${esc(t.subject)}</td><td>${esc(t.client_name)}</td><td>${esc(t.status)}</td><td>${esc(t.priority)}</td><td>${esc(t.assigned_to)}</td>
+        <td><button class="btn btn-outline-light btn-sm me-1" onclick='openTicketModal(${JSON.stringify(t).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger btn-sm" onclick="delTicket(${t.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="6">No tickets</td></tr>';
+    }
+    document.getElementById('ticketForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id=ticketId.value;
+      const body={subject:ticketSubject.value,description:ticketDesc.value,client_name:ticketClient.value,client_email:ticketEmail.value,status:ticketStatus.value,priority:ticketPriority.value,assigned_to:ticketAssigned.value};
+      const url=id?API+'/api/tickets/update/'+id:API+'/api/tickets/add';
+      const res=await fetch(url,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Done! Ticket saved. Assigned user + admin notified.');ticketModal.hide();loadTickets();} else toast('Error','error');
+    });
+    async function delTicket(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/tickets/delete/'+id,{method:'POST',credentials:'include'}); loadTickets(); }
+
+    // FAQ admin
+    let faqModal;
+    function openFaqModal(item){
+      if(!faqModal) faqModal=new bootstrap.Modal(document.getElementById('faqModal'));
+      faqForm.reset(); faqId.value='';
+      if(item){ faqId.value=item.id; faqQ.value=item.question||''; faqA.value=item.answer||''; }
+      faqModal.show();
+    }
+    async function loadFaqAdmin(){
+      const res=await fetch(API+'/api/faq'); const data=await res.json();
+      faqTable.innerHTML=data.map(f=>`<tr><td>${esc(f.question)}</td><td>${esc(f.answer).slice(0,80)}</td>
+        <td><button class="btn btn-outline-light btn-sm me-1" onclick='openFaqModal(${JSON.stringify(f).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger btn-sm" onclick="delFaq(${f.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="3">Empty</td></tr>';
+    }
+    document.getElementById('faqForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id=faqId.value; const body={question:faqQ.value,answer:faqA.value};
+      const res=await fetch(id?API+'/api/faq/update/'+id:API+'/api/faq/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Saved');faqModal.hide();loadFaqAdmin();}
+    });
+    async function delFaq(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/faq/delete/'+id,{method:'POST',credentials:'include'}); loadFaqAdmin(); }
+
+    // Pricing admin
+    let priceModal;
+    function openPriceModal(item){
+      if(!priceModal) priceModal=new bootstrap.Modal(document.getElementById('priceModal'));
+      priceForm.reset(); priceId.value=''; priceHighlight.checked=false;
+      if(item){ priceId.value=item.id; priceName.value=item.name||''; pricePrice.value=item.price||''; priceDesc.value=item.description||''; priceFeatures.value=(item.features||[]).join('\\n'); priceHighlight.checked=!!item.highlighted; }
+      priceModal.show();
+    }
+    async function loadPricingAdmin(){
+      const res=await fetch(API+'/api/pricing'); const data=await res.json();
+      pricingTable.innerHTML=data.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.price)}</td><td>${p.highlighted?'Yes':'-'}</td>
+        <td><button class="btn btn-outline-light btn-sm me-1" onclick='openPriceModal(${JSON.stringify(p).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger btn-sm" onclick="delPrice(${p.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="4">Empty</td></tr>';
+    }
+    document.getElementById('priceForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id=priceId.value;
+      const body={name:priceName.value,price:pricePrice.value,description:priceDesc.value,features_raw:priceFeatures.value,highlighted:priceHighlight.checked};
+      const res=await fetch(id?API+'/api/pricing/update/'+id:API+'/api/pricing/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Saved');priceModal.hide();loadPricingAdmin();}
+    });
+    async function delPrice(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/pricing/delete/'+id,{method:'POST',credentials:'include'}); loadPricingAdmin(); }
+
+    // Media
+    async function loadMedia(){
+      const res=await fetch(API+'/api/media',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      mediaGrid.innerHTML=data.map(f=>`<div class="col-6 col-md-3"><div class="glass-card p-2 text-center">
+        <img src="${esc(f.url)}" style="width:100%;height:100px;object-fit:cover;border-radius:8px" onerror="this.style.display='none'">
+        <div class="text-muted" style="font-size:0.7rem;word-break:break-all">${esc(f.name)}</div>
+        <button class="btn btn-outline-light btn-sm mt-1" onclick="navigator.clipboard.writeText('${esc(f.url)}');toast('URL copied')">Copy URL</button>
+      </div></div>`).join('')||'<p class="text-muted">No uploads yet</p>';
+    }
+    const mu=document.getElementById('mediaUpload');
+    if(mu) mu.addEventListener('change', async ()=>{
+      if(!mu.files[0])return;
+      const fd=new FormData(); fd.append('file', mu.files[0]);
+      const res=await fetch(API+'/api/media/upload',{method:'POST',credentials:'include',body:fd});
+      if(res.ok){toast('Uploaded');loadMedia();} else toast('Upload failed','error');
+      mu.value='';
+    });
+
+    // Password
+    document.getElementById('passForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const res=await fetch(API+'/api/change-password',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({current_password:curPass.value,new_password:newPass.value})});
+      const j=await res.json();
+      toast(j.message||j.error||'Done', res.ok?'success':'error');
+      if(res.ok) passForm.reset();
+    });
+
+    // Backup
+    async function downloadBackup(){
+      const res=await fetch(API+'/api/backup',{credentials:'include'});
+      if(!res.ok){toast('Denied','error');return;}
+      const data=await res.json();
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='bam_backup_'+ (data.exported_at||'').replace(/[: ]/g,'-') +'.json';
+      a.click(); toast('Backup downloaded');
+    }
+
+    
+    async function loadQuotes(){
+      const res=await fetch(API+'/api/quotes',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      const tb=document.getElementById('quotesTable'); if(!tb)return;
+      tb.innerHTML=data.map(q=>`<tr>
+        <td style="white-space:nowrap;font-size:0.8rem">${esc(q.created_at)}</td>
+        <td><strong>${esc(q.name)}</strong></td><td><a href="mailto:${esc(q.email)}" style="color:#a29bfe">${esc(q.email)}</a></td>
+        <td>${esc(q.phone)}</td><td>${esc(q.package)}</td><td>${esc(q.budget)}</td>
+        <td style="max-width:200px">${esc(q.message)}</td>
+        <td><button class="btn btn-outline-danger btn-sm" onclick="delQuote(${q.id})"><i class="bi bi-trash"></i></button></td>
+      </tr>`).join('')||'<tr><td colspan="8" class="text-muted">No quote requests yet. They appear when someone uses /quote form.</td></tr>';
+    }
+    async function delQuote(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/quotes/delete/'+id,{method:'POST',credentials:'include'}); loadQuotes(); }
+
+    let invModal;
+    function openInvModal(item){
+      if(!invModal) invModal=new bootstrap.Modal(document.getElementById('invModal'));
+      invForm.reset(); invId.value=''; invTax.value=0; invStatus.value='draft';
+      if(item){
+        invId.value=item.id; invClient.value=item.client_name||''; invEmail.value=item.client_email||'';
+        invPhone.value=item.client_phone||''; invProject.value=item.project||''; invDue.value=item.due_date||'';
+        invTax.value=item.tax||0; invStatus.value=item.status||'draft'; invNotes.value=item.notes||'';
+        invItems.value=(item.items||[]).map(i=>(i.desc||'')+' | '+(i.amount||0)).join('\\n');
+      }
+      invModal.show();
+    }
+    async function loadInvoices(){
+      const res=await fetch(API+'/api/invoices',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      invTable.innerHTML=data.map(i=>`<tr>
+        <td><strong>${esc(i.invoice_no)}</strong></td><td>${esc(i.client_name)}</td>
+        <td>Rs ${Number(i.total).toLocaleString()}</td><td><span class="badge-custom">${esc(i.status)}</span></td>
+        <td>${esc(i.due_date)}</td>
+        <td>
+          <a class="btn btn-outline-light btn-sm me-1" href="/invoice/${i.id}" target="_blank" title="Print PDF"><i class="bi bi-printer"></i></a>
+          <button class="btn btn-outline-light btn-sm me-1" onclick='openInvModal(${JSON.stringify(i).replace(/'/g,"&#39;")})'><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-outline-danger btn-sm" onclick="delInv(${i.id})"><i class="bi bi-trash"></i></button>
+        </td></tr>`).join('')||'<tr><td colspan="6">No invoices</td></tr>';
+    }
+    document.getElementById('invForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const items=invItems.value.split('\\n').filter(l=>l.trim()).map(l=>{
+        const p=l.split('|'); return {desc:(p[0]||'').trim(), amount:parseFloat((p[1]||'0').trim())||0};
+      });
+      const body={client_name:invClient.value,client_email:invEmail.value,client_phone:invPhone.value,project:invProject.value,due_date:invDue.value,tax:invTax.value,status:invStatus.value,notes:invNotes.value,items};
+      const id=invId.value;
+      const res=await fetch(id?API+'/api/invoices/update/'+id:API+'/api/invoices/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Saved');invModal.hide();loadInvoices();} else toast('Error','error');
+    });
+    async function delInv(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/invoices/delete/'+id,{method:'POST',credentials:'include'}); loadInvoices(); }
+
+    let payModal;
+    function openPayModal(){ if(!payModal) payModal=new bootstrap.Modal(document.getElementById('payModal')); payForm.reset(); payStatus.value='pending'; payModal.show(); }
+    async function loadPayments(){
+      const res=await fetch(API+'/api/payments',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      payTable.innerHTML=data.map(p=>`<tr>
+        <td style="font-size:0.8rem">${esc(p.created_at)}</td><td>${esc(p.method)}</td>
+        <td><strong>Rs ${Number(p.amount).toLocaleString()}</strong></td><td>${esc(p.client_name)}</td>
+        <td>${esc(p.invoice_no)}</td><td>${esc(p.status)}</td><td>${esc(p.reference)}</td>
+        <td><button class="btn btn-outline-danger btn-sm" onclick="delPay(${p.id})"><i class="bi bi-trash"></i></button></td>
+      </tr>`).join('')||'<tr><td colspan="8">No payments logged</td></tr>';
+    }
+    document.getElementById('payForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const body={method:payMethod.value,amount:payAmount.value,client_name:payClient.value,invoice_no:payInv.value,reference:payRef.value,status:payStatus.value,notes:payNotes.value};
+      const res=await fetch(API+'/api/payments/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){toast('Saved');payModal.hide();loadPayments();} else toast('Error','error');
+    });
+    async function delPay(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/payments/delete/'+id,{method:'POST',credentials:'include'}); loadPayments(); }
+
+    let clientModal;
+    
+    async function fillClientProjects(selected){
+      selected = (selected||[]).map(x => Number(x));
+      const box = document.getElementById('clProjectList');
+      if(!box) return;
+      box.innerHTML = '<span class="text-muted">Loading projects...</span>';
+      try{
+        const res = await fetch(API + '/api/projects', { credentials: 'include' });
+        const projects = await res.json();
+        if(!Array.isArray(projects) || !projects.length){
+          box.innerHTML = '<span class="text-muted">No projects yet. First add a project under Projects menu.</span>';
+          return;
+        }
+        box.innerHTML = '<div class="mb-2"><button type="button" class="btn btn-outline-light btn-sm" id="clSelectAll">Select all</button> <button type="button" class="btn btn-outline-light btn-sm" id="clClearAll">Clear</button></div>' +
+          projects.map(p => {
+            const checked = selected.includes(Number(p.id)) ? 'checked' : '';
+            return `<label class="d-flex align-items-center gap-2 mb-2 p-2" style="cursor:pointer;border:1px solid var(--border);border-radius:8px">
+              <input type="checkbox" class="form-check-input cl-proj" value="${p.id}" ${checked} style="width:18px;height:18px">
+              <span><strong>${esc(p.title)}</strong> <span class="text-muted">#${p.id}</span></span>
+            </label>`;
+          }).join('');
+        const sel = document.getElementById('clSelectAll');
+        const clr = document.getElementById('clClearAll');
+        if(sel) sel.onclick = () => box.querySelectorAll('.cl-proj').forEach(c => c.checked = true);
+        if(clr) clr.onclick = () => box.querySelectorAll('.cl-proj').forEach(c => c.checked = false);
+      }catch(e){
+        console.error(e);
+        box.innerHTML = '<span class="text-danger">Failed to load projects</span>';
+      }
+    }
+
+    async function openClientModal(item){
+      if(!clientModal) clientModal=new bootstrap.Modal(document.getElementById('clientModal'));
+      clientForm.reset();
+      document.getElementById('clId').value = '';
+      document.getElementById('clName').value = '';
+      document.getElementById('clEmail').value = '';
+      document.getElementById('clCompany').value = '';
+      document.getElementById('clPass').value = '';
+      let selected = [];
+      if(item){
+        document.getElementById('clId').value = item.id || '';
+        document.getElementById('clName').value = item.name || '';
+        document.getElementById('clEmail').value = item.email || '';
+        document.getElementById('clCompany').value = item.company || '';
+        selected = item.project_ids || [];
+      }
+      await fillClientProjects(selected);
+      clientModal.show();
+    }
+    async function loadClients(){
+      const res=await fetch(API+'/api/clients',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      // load project titles map once
+      let projMap = {};
+      try {
+        const pr = await fetch(API+'/api/projects',{credentials:'include'});
+        const plist = await pr.json();
+        (plist||[]).forEach(p => { projMap[p.id] = p.title; });
+      } catch(e) {}
+      clientTable.innerHTML=data.map(c=>{
+        const names = (c.project_ids||[]).map(id => projMap[id] || ('#'+id)).join(', ') || '<span class="text-muted">None linked</span>';
+        return `<tr>
+        <td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.company)}</td>
+        <td>${names}</td>
+        <td>
+          <button class="btn btn-primary btn-sm me-1" onclick='openClientModal(${JSON.stringify(c).replace(/'/g,"&#39;")})' title="Link projects"><i class="bi bi-link-45deg"></i> Link</button>
+          <button class="btn btn-outline-danger btn-sm" onclick="delClient(${c.id})"><i class="bi bi-trash"></i></button>
+        </td></tr>`;
+      }).join('')||'<tr><td colspan="5">No clients</td></tr>';
+    }
+    document.getElementById('clientForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const pids=[...document.querySelectorAll('#clProjectList input.cl-proj:checked')].map(x=>parseInt(x.value,10)).filter(n=>!isNaN(n)&&n>0);
+      const body={name:clName.value,email:clEmail.value,company:clCompany.value,project_ids:pids};
+      if(clPass.value) body.password=clPass.value;
+      const id=clId.value;
+      const res=await fetch(id?API+'/api/clients/update/'+id:API+'/api/clients/add',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){ const j=await res.json(); toast('Saved — '+(j.item&&j.item.project_ids?j.item.project_ids.length:pids.length)+' project(s) linked'); clientModal.hide(); loadClients(); } else { const j=await res.json(); toast(j.error||'Error','error'); }
+    });
+    async function delClient(id){ if(!confirm('Delete?'))return; await fetch(API+'/api/clients/delete/'+id,{method:'POST',credentials:'include'}); loadClients(); }
+
+    async function loadKanban(){
+      const res=await fetch(API+'/api/leads',{credentials:'include'}); if(!res.ok)return;
+      const data=await res.json();
+      const cols=['new','contacted','proposal','won','lost'];
+      const board=document.getElementById('kanbanBoard'); if(!board)return;
+      board.innerHTML=cols.map(st=>{
+        const cards=data.filter(l=>(l.status||'new')===st);
+        return `<div class="col"><div class="glass-card p-2" style="min-height:200px">
+          <h6 class="badge-custom mb-2">${st}</h6>
+          ${cards.map(l=>`<div class="p-2 mb-2" style="background:rgba(108,92,231,0.12);border-radius:8px;font-size:0.85rem">
+            <strong>${esc(l.name)}</strong><div class="text-muted">${esc(l.source)}</div>
+            <select class="form-select form-select-sm mt-1" onchange="moveLead(${l.id},this.value)">
+              ${cols.map(c=>`<option value="${c}" ${c===st?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>`).join('')||'<span class="text-muted" style="font-size:0.8rem">Empty</span>'}
+        </div></div>`;
+      }).join('');
+    }
+    async function moveLead(id,status){
+      await fetch(API+'/api/leads/update/'+id,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+      loadKanban(); loadLeads();
+    }
+
+    let financeChart, leadsChart;
+    async function loadCharts(){
+      try{
+        const res=await fetch(API+'/api/admin/charts',{credentials:'include'}); if(!res.ok)return;
+        const data=await res.json();
+        const months=Object.keys(data.finance_by_month||{}).sort();
+        const inc=months.map(m=>data.finance_by_month[m].income);
+        const exp=months.map(m=>data.finance_by_month[m].expense);
+        const ctx1=document.getElementById('chartFinance');
+        if(ctx1 && window.Chart){
+          if(financeChart) financeChart.destroy();
+          financeChart=new Chart(ctx1,{type:'bar',data:{labels:months,datasets:[
+            {label:'Income',data:inc,backgroundColor:'rgba(0,184,148,0.7)'},
+            {label:'Expense',data:exp,backgroundColor:'rgba(225,112,85,0.7)'}
+          ]},options:{plugins:{legend:{labels:{color:'#aaa'}}},scales:{x:{ticks:{color:'#aaa'}},y:{ticks:{color:'#aaa'}}}}});
+        }
+        const ls=data.leads_by_status||{};
+        const ctx2=document.getElementById('chartLeads');
+        if(ctx2 && window.Chart){
+          if(leadsChart) leadsChart.destroy();
+          leadsChart=new Chart(ctx2,{type:'doughnut',data:{labels:Object.keys(ls),datasets:[{data:Object.values(ls),backgroundColor:['#6c5ce7','#00cec9','#fdcb6e','#00b894','#e17055']}]},options:{plugins:{legend:{labels:{color:'#aaa'}}}}});
+        }
+        const t=data.totals||{};
+        const el=document.getElementById('chartTotals');
+        if(el) el.innerHTML=`<span>Leads: <strong>${t.leads||0}</strong></span><span>Quotes: <strong>${t.quotes||0}</strong></span><span>Invoices: <strong>${t.invoices||0}</strong></span><span>Open tickets: <strong>${t.tickets_open||0}</strong></span>`;
+      }catch(e){}
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
